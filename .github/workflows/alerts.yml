@@ -1,0 +1,47 @@
+name: RTZ Discord alerts
+
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preview silently, scan for real changes, or resolve an uncertain delivery'
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - scan
+          - accept
+          - retry
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alerts.yml', 'watch.py', 'test_watch.py']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rtz-discord-alerts
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.repository == 'apotyonpython/RTZ-Discord-Alerts' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the exact public revision
+        run: |
+          git init -q
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - name: Test alert rules offline
+        run: python3 -m unittest -v
+      - name: Check public projects and verify delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MODE: ${{ inputs.mode || 'scan' }}
+        run: python3 watch.py
