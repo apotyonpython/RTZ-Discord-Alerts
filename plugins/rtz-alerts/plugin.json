@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rtz-alerts",
+  "version": "1.0.0",
+  "description": "Check RTZ Discord notifications, preview public GitHub updates and manage the alert workflow.",
+  "author": {
+    "name": "RTZ Scripts & Tools"
+  },
+  "repository": "https://github.com/apotyonpython/RTZ-Discord-Alerts",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RTZ Alerts",
+        "shortDescription": "Check and preview RTZ GitHub announcements for Discord.",
+        "developerName": "RTZ Scripts & Tools",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Are RTZ Discord alerts running?",
+          "Preview pending RTZ updates without pinging anyone.",
+          "What was the last confirmed RTZ announcement?"
+        ]
+      }
+    }
+  }
+}
